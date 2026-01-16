@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PAWORA by Soumya Dip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!--
+IMAGE PATH GUIDE:
+All product images are loaded from the folder: images/
+To change any image, replace the file inside /images and keep the same filename
+OR change the src value in the <img> tag of that product card.
+-->
+
+<style>
+:root{
+  --primary:#1f3b2d;
+  --secondary:#f4c430;
+  --accent:#ff6f61;
+  --bg:#f7f9f8;
+  --dark:#1a1a1a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--dark)}
+a{text-decoration:none;color:inherit}
+
+/* HEADER */
+header{
+  background:linear-gradient(120deg,var(--primary),#2f6b4f);
+  color:#fff;
+  padding:20px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+header h1{font-size:28px;letter-spacing:1px}
+.cart-icon{
+  position:relative;
+  cursor:pointer;
+  font-size:22px;
+}
+.cart-count{
+  position:absolute;
+  top:-8px;
+  right:-10px;
+  background:var(--accent);
+  color:#fff;
+  border-radius:50%;
+  font-size:12px;
+  padding:2px 6px;
+}
+
+/* HERO */
+.hero{
+  padding:80px 20px;
+  text-align:center;
+  background:radial-gradient(circle at top,#ffffff,#e9f2ee);
+}
+.hero h2{font-size:42px;margin-bottom:15px}
+.hero p{font-size:18px;opacity:.85}
+
+/* PRODUCTS */
+.products{
+  max-width:1200px;
+  margin:60px auto;
+  padding:0 20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+}
+.product{
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 15px 35px rgba(0,0,0,.08);
+  transition:.4s;
+}
+.product:hover{transform:translateY(-8px)}
+.product img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+}
+.product .info{padding:18px}
+.product h3{font-size:18px;margin-bottom:8px}
+.product p{font-size:14px;opacity:.75;margin-bottom:10px}
+.price{color:var(--primary);font-weight:bold;font-size:16px}
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+button{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:25px;
+  cursor:pointer;
+  font-weight:600;
+  transition:.3s;
+}
+.add{background:var(--secondary)}
+.buy{background:var(--accent);color:#fff}
+button:hover{transform:scale(1.05)}
+
+/* CART MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:2000;
+}
+.modal.active{display:flex}
+.cart-box{
+  background:#fff;
+  width:90%;
+  max-width:420px;
+  border-radius:20px;
+  padding:25px;
+  animation:pop .4s ease;
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.total{font-weight:bold;margin-top:10px}
+.close{margin-top:15px;background:var(--primary);color:#fff}
+
+/* CHECKOUT */
+.checkout input, .checkout textarea{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+/* SUCCESS */
+.success{
+  text-align:center;
+}
+.success h2{color:var(--primary)}
+
+@keyframes pop{
+  from{transform:scale(.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+@media(max-width:600px){
+  .hero h2{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>PAWORA • Pet Wellness & Lifestyle</h1>
+  <div class="cart-icon" onclick="openCart()">🛒
+    <span class="cart-count" id="cartCount">0</span>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Everything Your Pet Deserves</h2>
+  <p>Premium nutrition, playful toys, and stylish accessories curated with care</p>
+</section>
+
+<section class="products" id="productList"></section>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal">
+  <div class="cart-box" id="cartBox"></div>
+</div>
+
+<script>
+const products=[
+  {n:"Organic Dog Food",i:"images/dog-food.jpg",d:"Grain-free, protein-rich nutrition for active dogs",p:2499},
+  {n:"Cat Wellness Kibble",i:"images/cat-food.jpg",d:"Balanced diet for healthy coat & digestion",p:1999},
+  {n:"Chew Rope Toy",i:"images/rope-toy.jpg",d:"Durable cotton rope for dental health",p:499},
+  {n:"Interactive Ball",i:"images/ball.jpg",d:"Keeps pets mentally stimulated",p:699},
+  {n:"Luxury Pet Bed",i:"images/pet-bed.jpg",d:"Ultra-soft orthopedic comfort",p:3499},
+  {n:"Adjustable Harness",i:"images/harness.jpg",d:"Secure & stylish outdoor walks",p:1299},
+  {n:"Automatic Feeder",i:"images/feeder.jpg",d:"Scheduled meals made easy",p:4299},
+  {n:"Pet Grooming Kit",i:"images/grooming.jpg",d:"Complete home grooming solution",p:1799},
+  {n:"Custom Name Collar",i:"images/collar.jpg",d:"Personalized premium collar",p:899},
+  {n:"Monthly Treat Box",i:"images/subscription.jpg",d:"Curated treats delivered monthly",p:999}
+];
+
+let cart=[];
+
+const list=document.getElementById("productList");
+products.forEach((x,i)=>{
+  list.innerHTML+=`
+  <div class="product">
+    <img src="${x.i}">
+    <div class="info">
+      <h3>${x.n}</h3>
+      <p>${x.d}</p>
+      <div class="price">₹${x.p}</div>
+      <div class="actions">
+        <button class="add" onclick="addToCart(${i})">Add to Cart</button>
+        <button class="buy" onclick="buyNow(${i})">Buy Now</button>
+      </div>
+    </div>
+  </div>`;
+});
+
+function addToCart(i){
+  cart.push(products[i]);
+  document.getElementById("cartCount").innerText=cart.length;
+}
+
+function openCart(){
+  const box=document.getElementById("cartBox");
+  let total=0;
+  box.innerHTML="<h3>Your Cart</h3><br>";
+  cart.forEach(c=>{
+    total+=c.p;
+    box.innerHTML+=`<div class="cart-item"><span>${c.n}</span><span>₹${c.p}</span></div>`;
+  });
+  box.innerHTML+=`
+    <div class="total">Total: ₹${total}</div><br>
+    <div class="checkout">
+      <input placeholder="Mobile Number">
+      <textarea placeholder="Delivery Address"></textarea>
+      <button class="buy" onclick="orderSuccess()">Pay via UPI</button>
+      <button class="close" onclick="closeCart()">Close</button>
+    </div>`;
+  document.getElementById("cartModal").classList.add("active");
+}
+
+function closeCart(){
+  document.getElementById("cartModal").classList.remove("active");
+}
+
+function buyNow(i){
+  cart=[products[i]];
+  document.getElementById("cartCount").innerText=1;
+  openCart();
+}
+
+function orderSuccess(){
+  const box=document.getElementById("cartBox");
+  box.innerHTML=`
+    <div class="success">
+      <h2>Order Successful</h2>
+      <p>Your pet’s happiness is on the way 🐾</p><br>
+      <button class="close" onclick="closeCart()">Back to Store</button>
+    </div>`;
+  cart=[];
+  document.getElementById("cartCount").innerText=0;
+}
+</script>
+
+</body>
+</html>
